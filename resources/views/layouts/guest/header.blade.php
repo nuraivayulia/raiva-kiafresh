@@ -36,3 +36,24 @@
             </div>
         </div>
 {{-- end header  --}}
+
+<div class="container-fluid nav-bar px-0 px-lg-4 py-lg-0">
+    <div class="container">
+        <nav class="navbar navbar-expand-lg navbar-light">
+            <a href="{{ route('home') }}" class="navbar-brand p-0 d-flex align-items-center">
+                <img src="{{ asset('assets guest/img/logo.png') }}" alt="Kia Fresh Laundry Logo"
+                    class="me-2" style="max-height: 50px;">
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#guestNavbar">
+                <span class="fa fa-bars"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="guestNavbar">
+                <div class="navbar-nav mx-auto">
+                    <a href="{{ route('home') }}" class="nav-item nav-link {{ request()->routeIs('home', 'guest.home') ? 'active' : '' }}">Home</a>
+                    <a href="{{ route('auth') }}" class="nav-item nav-link">Login</a>
+                    <a href="{{ route('register') }}" class="nav-item nav-link">Daftar</a>
+                </div>
+            </div>
+        </nav>
+    </div>
+</div>

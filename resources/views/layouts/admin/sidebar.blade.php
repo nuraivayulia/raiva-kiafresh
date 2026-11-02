@@ -28,6 +28,14 @@
       </li>
       {{-- end Layanan  --}}
 
+      <li class="nav-item {{ request()->routeIs('admin.pesanan.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.pesanan.index') }}"><i class="ti ti-clipboard-list"></i><span>Pesanan</span></a>
+      </li>
+
+      <li class="nav-item {{ request()->routeIs('admin.testimoni.*') ? 'active' : '' }}">
+        <a href="{{ route('admin.testimoni.index') }}"><i class="ti ti-message-star"></i><span>Testimoni</span></a>
+      </li>
+
       {{-- Promo --}}
       <li class="nav-item {{ request()->routeIs('admin.promo.*') ? 'active' : '' }}">
         <a href="{{ route('admin.promo.index') }}"><i class="ti ti-discount"></i><span>Promo</span></a>

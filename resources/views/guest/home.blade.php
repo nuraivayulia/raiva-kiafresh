@@ -60,6 +60,9 @@
     </div>
     <!-- Carousel End -->
 
+    @include('partials.guest.testimonis', ['testimonis' => $testimonis])
+    @include('partials.guest.pesanans', ['pesanans' => $pesanans])
+
     <!-- About Start -->
     <div class="container-fluid bg-light about py-5">
         <div class="container py-5">
