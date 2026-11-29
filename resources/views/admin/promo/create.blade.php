@@ -2,7 +2,6 @@
 
 @section('content')
 
-       <main class="content">
 
   @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -67,6 +66,5 @@
   <a href="{{ route('admin.promo.index') }}" class="btn btn-light border">Batal</a>
 </div>
 
-</main>
 
 @endsection

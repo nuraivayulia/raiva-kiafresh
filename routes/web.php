@@ -10,37 +10,33 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GuestController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
-
-// admin
-Route::get('/admin', [AdminController::class, 'index']);
-
-Route::get('/admin', [AdminController::class, 'index'])->name('admin.dashboard');
-
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('pelanggan', PelangganController::class)->except('show');
-    Route::resource('layanan', LayananController::class)->except('show');
-    Route::resource('promo', PromoController::class)->except('show');
-});
-
-// guest
+// Halaman Guest / Landing Page
+Route::get('/', [GuestController::class, 'home'])->name('home');
 Route::get('/guest', [GuestController::class, 'home'])->name('guest.home');
 
-Route::get('/', [GuestController::class, 'home'])->name('home');
-Route::get('/auth', [GuestController::class, 'login'])->name('auth');
-Route::get('/register', [GuestController::class, 'register'])->name('register');
-
+// Authentication (Login, Register, Lupa Password, Logout)
+Route::get('/auth', [AuthController::class, 'index'])->name('auth');
 Route::post('/auth', [AuthController::class, 'prosesLogin'])->name('auth.proses');
 
-Route::prefix('admin')->name('admin.')->group(function () {
-    Route::resource('pelanggan', PelangganController::class)->except('show');
-    Route::resource('layanan', LayananController::class)->except('show');
-    Route::resource('promo', PromoController::class)->except('show');
+Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
+Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
 
-    // Tambahkan dua baris ini di dalam grup admin
-    Route::resource('testimoni', TestimoniController::class)->except('show');
-    Route::resource('pesanan', PesananController::class)->except('show');
+Route::get('/forgot-password', [AuthController::class, 'forgotPasswordForm'])->name('password.request');
+Route::post('/forgot-password', [AuthController::class, 'resetPassword'])->name('password.update');
 
-});
+Route::post('/logout', [AuthController::class, 'logout'])
+    ->middleware('checkislogin')
+    ->name('auth.logout');
+
+// Halaman Khusus Admin (Wajib Login & Role Admin)
+Route::middleware(['checkislogin', 'checkrole:Admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+        Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+        Route::resource('pelanggan', PelangganController::class)->except('show');
+        Route::resource('layanan', LayananController::class)->except('show');
+        Route::resource('promo', PromoController::class)->except('show');
+        Route::resource('testimoni', TestimoniController::class)->except('show');
+        Route::resource('pesanan', PesananController::class)->except('show');
+    });

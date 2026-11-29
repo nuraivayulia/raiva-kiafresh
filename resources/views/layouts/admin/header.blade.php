@@ -12,7 +12,22 @@
     <button class="tool-btn" type="button" aria-label="settings">
       <i class="ti ti-settings"></i>
     </button>
-    <div class="avatar" aria-label="user profile">A</div>
+    @if (Auth::check())
+      <div class="admin-user">
+        <strong>{{ Auth::user()->name }}</strong>
+        <span>{{ Auth::user()->role }}</span>
+        @if (session('last_login'))
+          <small class="d-block">Login terakhir: {{ session('last_login') }}</small>
+        @endif
+      </div>
+      <form method="POST" action="{{ route('auth.logout') }}">
+        @csrf
+        <button type="submit" class="logout-btn"><i class="ti ti-logout"></i><span>Logout</span></button>
+      </form>
+    @else
+      <div class="avatar" aria-label="user profile">?</div>
+      <a href="{{ route('auth') }}" class="tool-btn">Login</a>
+    @endif
   </div>
 </nav>
 {{-- end header  --}}

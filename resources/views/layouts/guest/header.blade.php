@@ -50,8 +50,19 @@
             <div class="collapse navbar-collapse" id="guestNavbar">
                 <div class="navbar-nav mx-auto">
                     <a href="{{ route('home') }}" class="nav-item nav-link {{ request()->routeIs('home', 'guest.home') ? 'active' : '' }}">Home</a>
-                    <a href="{{ route('auth') }}" class="nav-item nav-link">Login</a>
-                    <a href="{{ route('register') }}" class="nav-item nav-link">Daftar</a>
+                    @if (Auth::check())
+                        <span class="nav-item nav-link">{{ Auth::user()->name }} <span class="badge bg-primary">{{ Auth::user()->role }}</span></span>
+                        @if (session('last_login'))
+                            <span class="nav-item nav-link">Login terakhir: {{ session('last_login') }}</span>
+                        @endif
+                        <form method="POST" action="{{ route('auth.logout') }}" class="d-inline">
+                            @csrf
+                            <button type="submit" class="nav-item nav-link border-0 bg-transparent">Logout</button>
+                        </form>
+                    @else
+                        <a href="{{ route('auth') }}" class="nav-item nav-link">Login</a>
+                        <a href="{{ route('register') }}" class="nav-item nav-link">Daftar</a>
+                    @endif
                 </div>
             </div>
         </nav>

@@ -1,7 +1,6 @@
 @extends('layouts.admin.app')
 
 @section('content')
-    <main class="content">
         @if (session('success'))
             <div class="alert alert-success alert-dismissible fade show" role="alert">
                 {{ session('success') }}
@@ -69,5 +68,4 @@
                 </div>
             </form>
         </div>
-    </main>
 @endsection

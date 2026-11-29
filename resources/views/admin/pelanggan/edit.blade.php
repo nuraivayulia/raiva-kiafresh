@@ -2,7 +2,6 @@
 
 @section('content')
 
-<main class="content">
 
   @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -67,6 +66,5 @@
     </form>
   </div>
 
-</main>
 
 @endsection

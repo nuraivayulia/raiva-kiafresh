@@ -9,7 +9,9 @@
                         <h4 class="text-primary text-center">Selamat Datang</h4>
                         <h1 class="display-6 text-center mb-4">Login</h1>
 
-                        {{-- Alert login gagal --}}
+                        @if (session('success'))
+                            <div class="alert alert-success" role="alert">{{ session('success') }}</div>
+                        @endif
                         @if (session('error'))
                             <div class="alert alert-danger" role="alert">
                                 {{ session('error') }}
@@ -29,24 +31,20 @@
 
                         <form action="{{ route('auth.proses') }}" method="POST">
                             @csrf
-                            {{-- input username & password tetap seperti sebelumnya --}}
-                        </form>
-
-                        <form action="{{ route('auth.proses') }}" method="POST">
-                            @csrf
                             <div class="mb-3">
-                                <label for="username" class="form-label">Username</label>
-                                <input type="text" class="form-control rounded-pill py-3 px-4" id="username"
-                                    name="username" value="{{ old('username') }}" placeholder="Masukkan username">
+                                <label for="email" class="form-label">Email</label>
+                                <input type="email" class="form-control rounded-pill py-3 px-4" id="email"
+                                    name="email" value="{{ old('email') }}" placeholder="Masukkan email" required>
                             </div>
                             <div class="mb-4">
                                 <label for="password" class="form-label">Password</label>
                                 <input type="password" class="form-control rounded-pill py-3 px-4" id="password"
-                                    name="password" placeholder="Masukkan password">
+                                    name="password" placeholder="Masukkan password" required>
                             </div>
                             <button type="submit" class="btn btn-primary rounded-pill w-100 py-3">Login</button>
                         </form>
 
+                        <p class="text-center mt-3 mb-0"><a href="{{ route('password.request') }}">Lupa password?</a></p>
                         <p class="text-center mt-4 mb-0">Belum punya akun? <a href="{{ route('register') }}">Register</a>
                         </p>
                     </div>

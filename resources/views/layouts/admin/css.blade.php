@@ -164,6 +164,51 @@
       gap: 10px;
     }
 
+    .admin-user {
+      min-width: 0;
+      text-align: right;
+      line-height: 1.15;
+    }
+
+    .admin-user strong {
+      display: block;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .admin-user span {
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .admin-user small {
+      color: var(--muted);
+      font-size: 10px;
+      margin-top: 3px;
+    }
+
+    .logout-btn {
+      height: 38px;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 11px;
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .logout-btn:hover {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff7f7;
+    }
+
     .tool-btn {
       position: relative;
       width: 38px;
@@ -206,6 +251,7 @@
 
     .content {
       padding: 28px;
+      min-height: calc(100vh - 70px);
     }
 
     .page-header {
@@ -237,6 +283,15 @@
       padding: 10px 16px;
       font-weight: 600;
       box-shadow: 0 10px 18px rgba(37, 99, 235, 0.2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .primary-btn:hover {
+      color: #fff;
+      background: #1d4ed8;
     }
 
     .stats-grid {
@@ -408,6 +463,24 @@
       }
 
       .address-pill {
+        display: none;
+      }
+
+      .admin-user {
+        display: none;
+      }
+
+      .logout-btn {
+        width: 38px;
+        justify-content: center;
+        padding: 0;
+      }
+
+      .logout-btn span {
+        display: none;
+      }
+
+      .topbar-tools > .tool-btn:not(.logout-btn) {
         display: none;
       }
     }

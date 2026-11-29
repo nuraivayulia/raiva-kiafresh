@@ -45,10 +45,13 @@
   </div>
 
   <div class="nav-group">
-    <span class="nav-label">Account</span>
+    <span class="nav-label">Website</span>
     <ul class="nav-menu">
-      <li class="nav-item"><a href="#"><i class="ti ti-login"></i><span>Log in</span></a></li>
-      <li class="nav-item"><a href="#"><i class="ti ti-user-plus"></i><span>Sign up</span></a></li>
+      <li class="nav-item">
+        <a href="{{ route('home') }}" target="_blank" rel="noopener">
+          <i class="ti ti-world"></i><span>Lihat Website</span>
+        </a>
+      </li>
     </ul>
   </div>
 </aside>
