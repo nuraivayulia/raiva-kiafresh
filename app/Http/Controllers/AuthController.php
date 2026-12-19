@@ -3,9 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Notifications\WelcomeUser;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Str;
+use Illuminate\View\View;
+use Laravel\Socialite\Facades\Socialite;
 
 class AuthController extends Controller
 {
@@ -63,7 +69,7 @@ class AuthController extends Controller
         return view('guest.register');
     }
 
-    public function register(Request $request)
+    public function register(Request $request): RedirectResponse
     {
         $request->validate([
             'name' => 'required|string|max:255',
@@ -78,43 +84,106 @@ class AuthController extends Controller
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
             'role' => 'Pelanggan',
         ]);
 
+        $token = Password::createToken($user);
+        $resetUrl = route('password.reset', ['token' => $token, 'email' => $user->email]);
+        $user->notify(new WelcomeUser($resetUrl));
+
         return redirect()->route('auth')
-            ->with('success', 'Registrasi berhasil! Silahkan login.');
+            ->with('success', 'Registrasi berhasil! Tautan reset password telah dikirim ke email Anda.');
+    }
+
+    // --- LOGIN WITH GOOGLE ---
+    public function redirectToGoogle(): RedirectResponse
+    {
+        return Socialite::driver('google')->redirect();
+    }
+
+    public function handleGoogleCallback(Request $request): RedirectResponse
+    {
+        $googleUser = Socialite::driver('google')->user();
+
+        if (! is_string($googleUser->email) || $googleUser->email === '') {
+            return redirect()->route('auth')
+                ->with('error', 'Google tidak memberikan alamat email yang dapat digunakan.');
+        }
+
+        $user = User::where('email', $googleUser->email)->first();
+
+        if (! $user) {
+            $user = User::create([
+                'name' => $googleUser->name ?: $googleUser->email,
+                'email' => $googleUser->email,
+                'password' => Hash::make(Str::random(16)),
+                'role' => 'Pelanggan',
+            ]);
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        session(['last_login' => now()]);
+
+        if ($user->role === 'Admin') {
+            return redirect()->route('admin.dashboard');
+        }
+
+        return redirect()->route('home');
     }
 
     // --- HALAMAN & PROSES LUPA PASSWORD ---
-    public function forgotPasswordForm()
+    public function forgotPasswordForm(): View
     {
         return view('auth.forgot-password');
     }
 
-    public function resetPassword(Request $request)
+    public function sendResetLinkEmail(Request $request): RedirectResponse
     {
         $request->validate([
-            'email' => 'required|email|exists:users,email',
-            'password' => 'required|min:6|confirmed',
-        ], [
-            'email.required' => 'Email wajib diisi.',
-            'email.exists' => 'Email tersebut tidak terdaftar.',
-            'password.required' => 'Password baru wajib diisi.',
-            'password.min' => 'Password minimal 6 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'email' => 'required|email',
         ]);
 
-        $user = User::where('email', $request->email)->firstOrFail();
-        $user->update([
-            'password' => Hash::make($request->password),
-        ]);
+        Password::sendResetLink($request->only('email'));
 
         return redirect()->route('auth')
-            ->with('success', 'Password berhasil diubah! Silahkan login dengan password baru.');
+            ->with('success', 'Jika email terdaftar, tautan reset password akan dikirim.');
+    }
+
+    public function showResetPasswordForm(Request $request, string $token): View
+    {
+        return view('auth.reset-password', [
+            'token' => $token,
+            'email' => $request->query('email'),
+        ]);
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'token' => 'required',
+            'email' => 'required|email',
+            'password' => 'required|min:6|confirmed',
+        ]);
+
+        $status = Password::reset($data, function (User $user, string $password): void {
+            $user->forceFill([
+                'password' => Hash::make($password),
+                'remember_token' => Str::random(60),
+            ])->save();
+        });
+
+        if ($status === Password::PASSWORD_RESET) {
+            return redirect()->route('auth')
+                ->with('success', 'Password berhasil diubah! Silahkan login dengan password baru.');
+        }
+
+        return back()->withInput($request->only('email'))
+            ->withErrors(['email' => 'Tautan reset password tidak valid atau sudah kedaluwarsa.']);
     }
 
     // --- LOGOUT ---

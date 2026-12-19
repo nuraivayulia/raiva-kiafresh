@@ -44,6 +44,7 @@
                             <button type="submit" class="btn btn-primary rounded-pill w-100 py-3">Login</button>
                         </form>
 
+                        <a href="{{ route('redirect.google') }}" class="btn btn-secondary w-100 mt-3">Login with Google</a>
                         <p class="text-center mt-3 mb-0"><a href="{{ route('password.request') }}">Lupa password?</a></p>
                         <p class="text-center mt-4 mb-0">Belum punya akun? <a href="{{ route('register') }}">Register</a>
                         </p>

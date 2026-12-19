@@ -17,12 +17,16 @@ Route::get('/guest', [GuestController::class, 'home'])->name('guest.home');
 // Authentication (Login, Register, Lupa Password, Logout)
 Route::get('/auth', [AuthController::class, 'index'])->name('auth');
 Route::post('/auth', [AuthController::class, 'prosesLogin'])->name('auth.proses');
+Route::get('/auth/redirect-google', [AuthController::class, 'redirectToGoogle'])->name('redirect.google');
+Route::get('/google/callback', [AuthController::class, 'handleGoogleCallback'])->name('google.callback');
 
 Route::get('/register', [AuthController::class, 'registerForm'])->name('register');
 Route::post('/register', [AuthController::class, 'register'])->name('auth.register');
 
 Route::get('/forgot-password', [AuthController::class, 'forgotPasswordForm'])->name('password.request');
-Route::post('/forgot-password', [AuthController::class, 'resetPassword'])->name('password.update');
+Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->name('password.email');
+Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])->name('password.update');
 
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('checkislogin')

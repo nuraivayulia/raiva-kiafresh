@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
 use App\Models\Pelanggan;
+use App\Notifications\PelangganCreatedNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class PelangganController extends Controller
 {
@@ -14,6 +16,7 @@ class PelangganController extends Controller
     public function index()
     {
         $pelanggans = Pelanggan::latest()->paginate(10);
+
         return view('admin.pelanggan.index', compact('pelanggans'));
     }
 
@@ -30,17 +33,18 @@ class PelangganController extends Controller
      */
     public function store(Request $request)
     {
-          $data = $request->validate([
-            'nama'   => 'required|string|max:100',
-            'no_hp'  => 'required|numeric|digits_between:10,15',
+        $data = $request->validate([
+            'nama' => 'required|string|max:100',
+            'no_hp' => 'required|numeric|digits_between:10,15',
             'alamat' => 'nullable|string',
         ], [
-            'nama.required'  => 'Nama pelanggan wajib diisi.',
+            'nama.required' => 'Nama pelanggan wajib diisi.',
             'no_hp.required' => 'Nomor HP wajib diisi.',
-            'no_hp.numeric'  => 'Nomor HP harus berupa angka.',
+            'no_hp.numeric' => 'Nomor HP harus berupa angka.',
         ]);
 
-        Pelanggan::create($data);
+        $pelanggan = Pelanggan::create($data);
+        Auth::user()->notify(new PelangganCreatedNotification($pelanggan));
 
         return redirect()->route('admin.pelanggan.index')
             ->with('success', 'Data pelanggan berhasil ditambahkan.');
@@ -69,8 +73,8 @@ class PelangganController extends Controller
     public function update(Request $request, string $id)
     {
         $data = $request->validate([
-            'nama'   => 'required|string|max:100',
-            'no_hp'  => 'required|numeric|digits_between:10,15',
+            'nama' => 'required|string|max:100',
+            'no_hp' => 'required|numeric|digits_between:10,15',
             'alamat' => 'nullable|string',
         ]);
 
@@ -87,6 +91,7 @@ class PelangganController extends Controller
     {
         try {
             $pelanggan->delete();
+
             return redirect()->route('admin.pelanggan.index')
                 ->with('success', 'Data pelanggan berhasil dihapus.');
         } catch (\Exception $e) {
