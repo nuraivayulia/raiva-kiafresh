@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\TestimoniController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GuestController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Halaman Guest / Landing Page
@@ -32,12 +33,20 @@ Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('checkislogin')
     ->name('auth.logout');
 
+Route::middleware('checkislogin')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+});
+
 // Halaman Khusus Admin (Wajib Login & Role Admin)
 Route::middleware(['checkislogin', 'checkrole:Admin'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
         Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+        Route::delete('layanan/{layanan}/images/{image}', [LayananController::class, 'destroyImage'])
+            ->scopeBindings()
+            ->name('layanan.images.destroy');
         Route::resource('pelanggan', PelangganController::class)->except('show');
         Route::resource('layanan', LayananController::class)->except('show');
         Route::resource('promo', PromoController::class)->except('show');

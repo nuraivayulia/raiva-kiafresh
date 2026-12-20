@@ -3,9 +3,16 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Layanan extends Model
 {
     protected $table = 'layanan';
+
     protected $fillable = ['nama_layanan', 'harga_per_kg', 'estimasi_hari'];
+
+    public function images(): HasMany
+    {
+        return $this->hasMany(LayananImage::class);
+    }
 }

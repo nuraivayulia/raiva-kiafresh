@@ -51,7 +51,12 @@
                 <div class="navbar-nav mx-auto">
                     <a href="{{ route('home') }}" class="nav-item nav-link {{ request()->routeIs('home', 'guest.home') ? 'active' : '' }}">Home</a>
                     @if (Auth::check())
-                        <span class="nav-item nav-link">{{ Auth::user()->name }} <span class="badge bg-primary">{{ Auth::user()->role }}</span></span>
+                        <a href="{{ route('profile.edit') }}" class="nav-item nav-link d-flex align-items-center gap-2">
+                            <img src="{{ Auth::user()->profile_photo ? asset('storage/' . Auth::user()->profile_photo) : asset('assets admin/images/avatar/avatar-1.jpg') }}"
+                                alt="Foto profil {{ Auth::user()->name }}" class="rounded-circle"
+                                style="width: 36px; height: 36px; object-fit: cover;">
+                            <span>{{ Auth::user()->name }} <span class="badge bg-primary">{{ Auth::user()->role }}</span></span>
+                        </a>
                         @if (session('last_login'))
                             <span class="nav-item nav-link">Login terakhir: {{ session('last_login') }}</span>
                         @endif

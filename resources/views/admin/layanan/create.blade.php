@@ -28,7 +28,7 @@
         </div>
 
         <div class="summary-card">
-            <form action="{{ route('admin.layanan.store') }}" method="POST" novalidate>
+            <form action="{{ route('admin.layanan.store') }}" method="POST" enctype="multipart/form-data" novalidate>
                 @csrf
                 <div class="row">
                     <div class="col-md-6 mb-3">
@@ -61,6 +61,20 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+                </div>
+                <div class="mb-3">
+                    <label for="images" class="form-label">Gambar Layanan</label>
+                    <input type="file" class="form-control @error('images') is-invalid @enderror"
+                        id="images" name="images[]" accept="image/*" multiple>
+                    @error('images')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    @foreach ($errors->get('images.*') as $messages)
+                        @foreach ($messages as $message)
+                            <div class="text-danger small">{{ $message }}</div>
+                        @endforeach
+                    @endforeach
+                    <small class="form-text text-muted">Pilih satu atau beberapa gambar (JPEG, PNG, JPG, WEBP; maks. 2 MB per gambar).</small>
                 </div>
                 <div class="d-flex gap-2">
                     <button type="submit" class="primary-btn">Simpan</button>

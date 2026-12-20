@@ -29,7 +29,7 @@
         </div>
 
         <div class="summary-card">
-            <form action="{{ route('admin.layanan.update', $layanan) }}" method="POST" novalidate>
+            <form action="{{ route('admin.layanan.update', $layanan) }}" method="POST" enctype="multipart/form-data" novalidate>
                 @csrf
                 @method('PUT')
 
@@ -65,11 +65,47 @@
                         @enderror
                     </div>
                 </div>
+                <div class="mb-3">
+                    <label for="images" class="form-label">Tambah Gambar Layanan</label>
+                    <input type="file" class="form-control @error('images') is-invalid @enderror"
+                        id="images" name="images[]" accept="image/*" multiple>
+                    @error('images')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                    @foreach ($errors->get('images.*') as $messages)
+                        @foreach ($messages as $message)
+                            <div class="text-danger small">{{ $message }}</div>
+                        @endforeach
+                    @endforeach
+                    <small class="form-text text-muted">Pilih satu atau beberapa gambar (JPEG, PNG, JPG, WEBP; maks. 2 MB per gambar).</small>
+                </div>
                 <div class="d-flex gap-2">
                     <button type="submit" class="primary-btn">Perbarui</button>
                     <a href="{{ route('admin.layanan.index') }}" class="btn btn-light border">Batal</a>
                 </div>
             </form>
+
+            <hr class="my-4">
+            <h2 class="h5 mb-3">Gambar yang Sudah Diunggah</h2>
+            <div class="row g-3">
+                @forelse ($layanan->images as $image)
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="border rounded p-2 h-100">
+                            <img src="{{ asset('storage/' . $image->image_path) }}"
+                                alt="Gambar {{ $layanan->nama_layanan }}" class="img-fluid rounded w-100 mb-2"
+                                style="height: 160px; object-fit: cover;">
+                            <form action="{{ route('admin.layanan.images.destroy', [$layanan, $image]) }}" method="POST"
+                                onsubmit="return confirm('Hapus gambar ini?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Hapus Gambar</button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-12 text-muted">Belum ada gambar untuk layanan ini.</div>
+                @endforelse
+            </div>
         </div>
 
 @endsection
